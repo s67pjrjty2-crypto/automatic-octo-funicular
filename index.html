@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+
+  <title>Fuel Mix Calculator</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e3a5f 0%, #0f172a 42%, #020617 100%);
+      color: #e2e8f0;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      color: white;
+    }
+
+    .header p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 20px 45px rgba(0,0,0,.25);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+
+    .fuel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .premium-dot { background: #f59e0b; }
+    .normal-dot { background: #3b82f6; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      background: #020617;
+      color: white;
+      font-size: 17px;
+      padding: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56,189,248,.12);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #020617;
+      border: 1px solid #334155;
+      padding: 5px;
+      border-radius: 13px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      border: 0;
+      padding: 12px;
+      border-radius: 9px;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      color: white;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb);
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .calculate {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 15px;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb);
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .calculate:active { transform: scale(.985); }
+
+    .error {
+      display: none;
+      background: rgba(239,68,68,.12);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .result { display: none; }
+
+    .mix-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .target-achieved {
+      color: #4ade80;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .ratio {
+      font-size: 34px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .ratio-caption {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+
+    .mix-row { margin-bottom: 21px; }
+
+    .mix-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .bar {
+      width: 100%;
+      height: 13px;
+      background: #1e293b;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: width .5s ease;
+    }
+
+    .premium-bar {
+      background: linear-gradient(90deg,#f59e0b,#fbbf24);
+    }
+
+    .normal-bar {
+      background: linear-gradient(90deg,#2563eb,#38bdf8);
+    }
+
+    .fuel-details {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 7px;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .summary {
+      border-top: 1px solid #334155;
+      margin-top: 15px;
+      padding-top: 17px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .summary-row strong { color: white; }
+    .good { color: #4ade80 !important; }
+
+    .mode-result {
+      margin-bottom: 16px;
+      padding: 13px;
+      border-radius: 12px;
+      background: rgba(14,165,233,.08);
+      border: 1px solid rgba(56,189,248,.25);
+      text-align: center;
+      color: #bae6fd;
+      font-size: 13px;
+    }
+
+    .formula {
+      border-top: 1px solid #334155;
+      margin-top: 17px;
+      padding-top: 15px;
+      color: #64748b;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .footer {
+      text-align: center;
+      color: #475569;
+      font-size: 11px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>⛽ Calculadora de Mix de Etanol</h1>
+    <p>
+      Calcule a mistura necessária para atingir a porcentagem de Etanol,
+      controlando Litros ou Reais.
+    </p>
+  </div>
+
+  <div class="card">
+
+    <div class="fuel-title">
+      <span class="dot premium-dot"></span>
+      Gasolina Premium
+    </div>
+
+    <div class="grid">
+
+      <div>
+        <label>Preço por Litro</label>
+        <input id="premiumPrice" type="number" value="9.90"
+               step="0.01" inputmode="decimal">
+      </div>
+
+      <div>
+        <label>Etanol %</label>
+        <input id="premiumEthanol" type="number" value="25"
+               step="0.1" inputmode="decimal">
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+
+    <div class="fuel-title">
+      <span class="dot normal-dot"></span>
+      Gasolina Comum
+    </div>
+
+    <div class="grid">
+
+      <div>
+        <label>Preço por Litro</label>
+        <input id="normalPrice" type="number" value="6.14"
+               step="0.01" inputmode="decimal">
+      </div>
+
+      <div>
+        <label>Etanol %</label>
+        <input id="normalEthanol" type="number" value="35"
+               step="0.1" inputmode="decimal">
+      </div>
+
+    </div>
+  </div>
+
+
+  <div class="card">
+
+    <div class="section-title">Objetivo</div>
+
+    <div class="mode-selector">
+
+      <button id="budgetBtn"
+              class="mode-btn active"
+              onclick="setMode('budget')">
+        💰 Reais
+      </button>
+
+      <button id="litersBtn"
+              class="mode-btn"
+              onclick="setMode('liters')">
+        ⛽ Litros
+      </button>
+
+    </div>
+
+    <div class="target-grid">
+
+      <div>
+        <label>Ethanol %</label>
+
+        <input id="targetEthanol"
+               type="number"
+               value="28"
+               step="0.1"
+               inputmode="decimal">
+      </div>
+
+
+      <div id="budgetInputGroup">
+
+        <label>Valor (R$)</label>
+
+        <input id="budget"
+               type="number"
+               value="200"
+               step="0.01"
+               inputmode="decimal">
+
+      </div>
+
+
+      <div id="litersInputGroup" style="display:none">
+
+        <label>Objetivo Litros</label>
+
+        <input id="desiredLiters"
+               type="number"
+               value="20"
+               step="0.1"
+               inputmode="decimal">
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <div id="errorBox" class="error"></div>
+
+  <button class="calculate" onclick="calculateMix()">
+    Calcular o Melhor Mix
+  </button>
+
+
+  <div id="result" class="card result">
+
+    <div class="mix-header">
+
+      <div class="target-achieved">
+        ✓ CÁLCULO CONCLUÍDO
+      </div>
+
+      <div id="ratio" class="ratio"></div>
+
+      <div class="ratio-caption">
+        Premium / Comum
+      </div>
+
+    </div>
+
+
+    <div id="modeResult"
+         class="mode-result">
+    </div>
+
+
+    <div class="mix-row">
+
+      <div class="mix-label">
+        <span>Premium</span>
+        <span id="premiumPercent"></span>
+      </div>
+
+      <div class="bar">
+        <div id="premiumBar"
+             class="bar-fill premium-bar">
+        </div>
+      </div>
+
+      <div class="fuel-details">
+        <span id="premiumLiters"></span>
+        <span id="premiumCost"></span>
+      </div>
+
+    </div>
+
+
+    <div class="mix-row">
+
+      <div class="mix-label">
+        <span>Comum</span>
+        <span id="normalPercent"></span>
+      </div>
+
+      <div class="bar">
+        <div id="normalBar"
+             class="bar-fill normal-bar">
+        </div>
+      </div>
+
+      <div class="fuel-details">
+        <span id="normalLiters"></span>
+        <span id="normalCost"></span>
+      </div>
+
+    </div>
+
+
+    <div class="summary">
+
+      <div class="summary-row">
+        <span>Total Litros</span>
+        <strong id="totalLiters"></strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Total Custo</span>
+        <strong id="totalCost"></strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Etanol Final</span>
+        <strong id="finalEthanol"
+                class="good">
+        </strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Mix Preço / Litro</span>
+        <strong id="avgPrice"></strong>
+      </div>
+
+    </div>
+
+    <div id="formulaExplanation"
+         class="formula">
+    </div>
+
+  </div>
+
+
+  <div class="footer">
+    Calculadora de Mix de Etanol
+  </div>
+
+</div>
+
+
+<script>
+
+  let calculationMode = "budget";
+
+
+  function setMode(mode) {
+
+    calculationMode = mode;
+
+    const budgetBtn =
+      document.getElementById("budgetBtn");
+
+    const litersBtn =
+      document.getElementById("litersBtn");
+
+    const budgetGroup =
+      document.getElementById("budgetInputGroup");
+
+    const litersGroup =
+      document.getElementById("litersInputGroup");
+
+
+    if (mode === "budget") {
+
+      budgetBtn.classList.add("active");
+      litersBtn.classList.remove("active");
+
+      budgetGroup.style.display = "block";
+      litersGroup.style.display = "none";
+
+    } else {
+
+      litersBtn.classList.add("active");
+      budgetBtn.classList.remove("active");
+
+      litersGroup.style.display = "block";
+      budgetGroup.style.display = "none";
+
+    }
+
+    calculateMix();
+  }
+
+
+  function getValue(id) {
+    return parseFloat(
+      document.getElementById(id).value
+    );
+  }
+
+
+  function money(value) {
+
+    return "$" +
+      value.toFixed(2);
+  }
+
+
+  function showError(message) {
+
+    const error =
+      document.getElementById("errorBox");
+
+    error.innerText = message;
+
+    error.style.display = "block";
+
+    document.getElementById("result")
+      .style.display = "none";
+  }
+
+
+  function calculateMix() {
+
+    const premiumPrice =
+      getValue("premiumPrice");
+
+    const premiumEthanol =
+      getValue("premiumEthanol");
+
+    const normalPrice =
+      getValue("normalPrice");
+
+    const normalEthanol =
+      getValue("normalEthanol");
+
+    const target =
+      getValue("targetEthanol");
+
+
+    const error =
+      document.getElementById("errorBox");
+
+    error.style.display = "none";
+
+
+    /*
+       Validate basic inputs
+    */
+
+    const coreValues = [
+      premiumPrice,
+      premiumEthanol,
+      normalPrice,
+      normalEthanol,
+      target
+    ];
+
+
+    if (coreValues.some(Number.isNaN)) {
+
+      showError(
+        "Entre números válidos em cada campo."
+      );
+
+      return;
+    }
+
+
+    if (
+      premiumPrice <= 0 ||
+      normalPrice <= 0
+    ) {
+
+      showError(
+        "Preços devem ser maior que zero."
+      );
+
+      return;
+    }
+
+
+    if (
+      premiumEthanol < 0 ||
+      premiumEthanol > 100 ||
+      normalEthanol < 0 ||
+      normalEthanol > 100 ||
+      target < 0 ||
+      target > 100
+    ) {
+
+      showError(
+        "Porcentagem de Etanol deve estar entre 0% e 100%."
+      );
+
+      return;
+    }
+
+
+    /*
+       Validate whether the ethanol target
+       can physically be created using the
+       two available fuels.
+    */
+
+    const minEthanol =
+      Math.min(
+        premiumEthanol,
+        normalEthanol
+      );
+
+    const maxEthanol =
+      Math.max(
+        premiumEthanol,
+        normalEthanol
+      );
+
+
+    if (
+      target < minEthanol ||
+      target > maxEthanol
+    ) {
+
+      showError(
+        "Objetivo impossível. The alvo para Etanol deve estar entre " +
+        minEthanol.toFixed(1) +
+        "% e " +
+        maxEthanol.toFixed(1) +
+        "%."
+      );
+
+      return;
+    }
+
+
+    /*
+       Special case:
+       both fuels have the same ethanol %.
+    */
+
+    if (premiumEthanol === normalEthanol) {
+
+      if (target !== premiumEthanol) {
+
+        showError(
+          "Ambos combustíveis possuem a mesma porcentagem em etanol, o alvo não pode ser alcançado."
+        );
+
+        return;
+      }
+
+      showError(
+        "Ambos combustíveis possuem a mesma porcentagem em etanol. Não há mix único possível pois qualquer mix pode atingir o objetivo."
+      );
+
+      return;
+    }
+
+
+    /*
+       Determine the REQUIRED volume ratio.
+
+       Let P = Premium fraction.
+
+       P × Premium ethanol
+       +
+       (1-P) × Normal ethanol
+       =
+       Target ethanol
+
+       Solve for P:
+    */
+
+    const premiumFraction =
+      (target - normalEthanol) /
+      (premiumEthanol - normalEthanol);
+
+    const normalFraction =
+      1 - premiumFraction;
+
+
+    /*
+       Calculate blended price per liter.
+    */
+
+    const blendedPrice =
+      premiumFraction * premiumPrice +
+      normalFraction * normalPrice;
+
+
+    let totalLiters;
+    let totalCost;
+
+
+    /*
+       MODE 1
+
+       BUDGET drives the calculation.
+
+       User provides dollars.
+       App calculates resulting liters.
+    */
+
+    if (calculationMode === "budget") {
+
+      const budget =
+        getValue("budget");
+
+
+      if (
+        Number.isNaN(budget) ||
+        budget <= 0
+      ) {
+
+        showError(
+          "O Valor deve ser maior que zero."
+        );
+
+        return;
+      }
+
+
+      totalCost =
+        budget;
+
+      totalLiters =
+        budget / blendedPrice;
+    }
+
+
+    /*
+       MODE 2
+
+       LITERS drive the calculation.
+
+       User provides desired quantity.
+       App calculates required dollars.
+    */
+
+    else {
+
+      const desiredLiters =
+        getValue("desiredLiters");
+
+
+      if (
+        Number.isNaN(desiredLiters) ||
+        desiredLiters <= 0
+      ) {
+
+        showError(
+          "O valor de Litros devem ser maior que zero."
+        );
+
+        return;
+      }
+
+
+      totalLiters =
+        desiredLiters;
+
+      totalCost =
+        totalLiters * blendedPrice;
+    }
+
+
+    /*
+       Split total liters according
+       to ethanol-required ratio.
+    */
+
+    const premiumLiters =
+      totalLiters * premiumFraction;
+
+    const normalLiters =
+      totalLiters * normalFraction;
+
+
+    /*
+       Calculate spending by fuel.
+    */
+
+    const premiumCost =
+      premiumLiters * premiumPrice;
+
+    const normalCost =
+      normalLiters * normalPrice;
+
+
+    /*
+       Verify final ethanol concentration.
+    */
+
+    const finalEthanol =
+
+      (
+        premiumLiters * premiumEthanol +
+        normalLiters * normalEthanol
+      )
+
+      /
+
+      totalLiters;
+
+
+    renderResults({
+
+      premiumFraction,
+      normalFraction,
+
+      premiumLiters,
+      normalLiters,
+
+      premiumCost,
+      normalCost,
+
+      totalLiters,
+      totalCost,
+
+      finalEthanol,
+      blendedPrice
+
+    });
+  }
+
+
+
+  function renderResults(data) {
+
+    const premiumPct =
+      data.premiumFraction * 100;
+
+    const normalPct =
+      data.normalFraction * 100;
+
+
+    document.getElementById("ratio")
+      .innerText =
+
+      premiumPct.toFixed(1) +
+      " / " +
+      normalPct.toFixed(1);
+
+
+    document.getElementById("premiumPercent")
+      .innerText =
+
+      premiumPct.toFixed(1) + "%";
+
+
+    document.getElementById("normalPercent")
+      .innerText =
+
+      normalPct.toFixed(1) + "%";
+
+
+    document.getElementById("premiumBar")
+      .style.width =
+
+      premiumPct + "%";
+
+
+    document.getElementById("normalBar")
+      .style.width =
+
+      normalPct + "%";
+
+
+    document.getElementById("premiumLiters")
+      .innerText =
+
+      data.premiumLiters.toFixed(2) +
+      " L";
+
+
+    document.getElementById("normalLiters")
+      .innerText =
+
+      data.normalLiters.toFixed(2) +
+      " L";
+
+
+    document.getElementById("premiumCost")
+      .innerText =
+
+      money(data.premiumCost);
+
+
+    document.getElementById("normalCost")
+      .innerText =
+
+      money(data.normalCost);
+
+
+    document.getElementById("totalLiters")
+      .innerText =
+
+      data.totalLiters.toFixed(2) +
+      " L";
+
+
+    document.getElementById("totalCost")
+      .innerText =
+
+      money(data.totalCost);
+
+
+    document.getElementById("finalEthanol")
+      .innerText =
+
+      data.finalEthanol.toFixed(2) +
+      "%";
+
+
+    document.getElementById("avgPrice")
+      .innerText =
+
+      money(data.blendedPrice);
+
+
+    /*
+       Show a mode-specific headline.
+    */
+
+    const modeResult =
+      document.getElementById("modeResult");
+
+
+    if (calculationMode === "budget") {
+
+      modeResult.innerHTML =
+
+        "Com o valor de <strong>" +
+        money(data.totalCost) +
+        "</strong>, você pode comprar aprox. <strong>" +
+        data.totalLiters.toFixed(2) +
+        " litros</strong>.";
+
+    } else {
+
+      modeResult.innerHTML =
+
+        "Para comprar <strong>" +
+        data.totalLiters.toFixed(2) +
+        " litros</strong>, você gastará aprox. <strong>" +
+        money(data.totalCost) +
+        "</strong>.";
+
+    }
+
+
+    /*
+       Explain what's happening.
+    */
+
+    document.getElementById(
+      "formulaExplanation"
+    ).innerHTML =
+
+      "O mix Premium/Comum é determinado pelo objetivo de porcentagem de Etanol. " +
+
+      "O modo Valor calcula quantos litros o montante de dinheiro comprará. " +
+
+      "O modo Litros calcula quanto dinheiro é necessário para o volume desejado.";
+
+
+    document.getElementById("result")
+      .style.display = "block";
+
+
+    setTimeout(() => {
+
+      document.getElementById("result")
+        .scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+    }, 100);
+  }
+
+
+  /*
+     Calculate immediately with default values.
+  */
+
+  window.addEventListener(
+    "load",
+    calculateMix
+  );
+
+</script>
+
+</body>
+</html>
